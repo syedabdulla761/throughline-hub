@@ -1,0 +1,27 @@
+Throughline Source-Available Licence, version 1.0
+
+Copyright (c) 2026 Syed Abdulla. All rights reserved.
+
+"Throughline" means this software: its source code, built files, documentation, icons, name and author credit.
+
+1. Use. You may install and run an unmodified copy of Throughline for your own work, and you may let people in your own organisation do the same, as long as this licence and every copyright notice stay with it.
+
+2. Reading. You may read the source code to evaluate, review or audit it, for example in a security review before deciding to use it.
+
+3. What needs written permission from the copyright holder. Without it you may not:
+   (a) copy, publish or redistribute Throughline or any part of it, except as section 1 allows;
+   (b) modify it or make anything derived from it;
+   (c) remove or change any copyright notice, licence text, name or author credit in it;
+   (d) sell, rent, sublicense or offer it as a service;
+   (e) use its code in another product;
+   (f) use the name Throughline, its icon or its author credit for something else, or in a way that suggests the work is yours or that the author endorses it.
+
+4. Ownership. This licence gives permissions only. Ownership of Throughline stays with the copyright holder.
+
+5. Credit. Wherever Throughline is shown, described or reported on to others, its author is credited as in the notice at the top of this file.
+
+6. Third-party software. Throughline includes software written by others, which keeps its own licence. See THIRD_PARTY_NOTICES.md.
+
+7. No warranty. Throughline is provided "as is", without warranty of any kind, express or implied, including fitness for a particular purpose. The author is not liable for any claim or damage arising from it or its use, including anything it does to your Jira, GitHub or Jenkins when you confirm an action.
+
+8. Ending. Your rights under this licence end automatically if you break it.
