@@ -4,6 +4,30 @@ import { USAGE } from './config.js';
 import { cleanUsage, esc, renderNotes, repoFromLocation, rows, size, totalDownloads, usageCards, usageConfigOk } from './lib.js';
 
 const $ = (id) => document.getElementById(id);
+
+/* Light, dark or the system's, remembered in this browser. */
+const THEME_KEY = 'throughline-theme';
+const showTheme = (t) => {
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  else document.documentElement.removeAttribute('data-theme');
+  for (const b of document.querySelectorAll('[data-theme-choice]')) b.setAttribute('aria-pressed', String(b.dataset.themeChoice === (t === 'light' || t === 'dark' ? t : 'system')));
+};
+let saved = 'system';
+try {
+  saved = localStorage.getItem(THEME_KEY) || 'system';
+} catch {
+  /* no storage: the choice lasts for this visit */
+}
+showTheme(saved);
+for (const b of document.querySelectorAll('[data-theme-choice]'))
+  b.addEventListener('click', () => {
+    showTheme(b.dataset.themeChoice);
+    try {
+      localStorage.setItem(THEME_KEY, b.dataset.themeChoice);
+    } catch {
+      /* ignore */
+    }
+  });
 const repo = repoFromLocation(location.hostname, location.pathname, location.search);
 const num = (n) => new Intl.NumberFormat('en').format(n);
 
@@ -19,7 +43,7 @@ const releasesHtml = (list) =>
           <h3 class="name">${esc(r.title)}${i === 0 ? ' <span class="tag">latest</span>' : ''}${r.pre ? ' <span class="tag">pre-release</span>' : ''}</h3>
           <p class="muted">Version ${esc(r.version)}${r.date ? ` · ${esc(r.date)}` : ''}</p>
         </header>
-        <div class="notes">${r.notes ? renderNotes(r.notes) : '<p class="muted">No notes for this release.</p>'}</div>
+        ${r.notes.trim() ? `<details class="notes"><summary>Release notes</summary><div class="body">${renderNotes(r.notes)}</div></details>` : ''}
         <p class="get">${button}${count}<a href="${esc(r.page)}">On GitHub ↗</a></p>
       </article>`;
     })
@@ -29,7 +53,10 @@ const usageHtml = (u) =>
   `<div class="cards">${usageCards(u)
     .map((c) => `<div class="card"><div class="n">${num(c.value)}</div><div class="l">${esc(c.label)}</div>${c.hint ? `<div class="h">${esc(c.hint)}</div>` : ''}</div>`)
     .join('')}</div>
-  <p class="muted">Added up over the people who chose to share their counts${u.since ? ` since ${esc(u.since)}` : ''}. Only numbers and dates are shared: no names, tickets, addresses or text.</p>`;
+  <details class="notes"><summary>How these are counted</summary><div class="body">
+    <p>Each copy of Throughline (from version 0.3.0) shares its own running totals once a day, with a random id that is not tied to a person, a computer or an account. Only numbers and dates are shared: no names, tickets, addresses or text${u.since ? `. Counting began on ${esc(u.since)}` : ''}.</p>
+    <p>The numbers come from the extension itself, so they are an estimate, not an audit. The database accepts totals only as running totals that can grow at a plausible speed, caps how many new copies can appear per hour, and keeps one row per copy per day, so a made-up figure can add only a little and would stand out. GitHub’s own download counts, shown with each release below, are an independent check.</p>
+  </div></details>`;
 
 async function showUsage() {
   const box = $('usage-body');
