@@ -112,7 +112,9 @@ export function cleanUsage(raw) {
 
 /* The figures the page shows, the same ones as "Your use of Throughline" in Settings, added up over everybody who opted in. */
 export const usageCards = (u) => [
-  { label: 'People using it', value: u.people, hint: `${u.active7} active in the last 7 days · ${u.active30} in 30` },
+  { label: 'People who have used it', value: u.people, hint: 'All time. Counted by install, so one person on two browsers counts twice.' },
+  { label: 'Active in the last 7 days', value: u.active7 },
+  { label: 'Active in the last 30 days', value: u.active30 },
   { label: 'Times opened', value: u.opens },
   { label: 'Manager page visits', value: u.manager },
   { label: 'Ticket briefs asked for', value: u.briefs },
