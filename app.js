@@ -1,45 +1,57 @@
 // Copyright (c) 2026 Syed Abdulla. All rights reserved. Source-available: see LICENSE.
-/* The releases page: reads GitHub's public release list in the visitor's browser and draws it. Nothing is stored and nothing is sent anywhere else. */
-import { esc, repoFromLocation, rows, size, tracker } from './lib.js';
+/* The page: how much Throughline is used (first), then its releases. It reads GitHub's public release list, and the usage totals if they are switched on, in the visitor's browser. Nothing is stored. */
+import { USAGE } from './config.js';
+import { cleanUsage, esc, renderNotes, repoFromLocation, rows, size, totalDownloads, usageCards, usageConfigOk } from './lib.js';
 
 const $ = (id) => document.getElementById(id);
 const repo = repoFromLocation(location.hostname, location.pathname, location.search);
+const num = (n) => new Intl.NumberFormat('en').format(n);
 
 const releasesHtml = (list) =>
+  `<p class="muted">${num(totalDownloads(list))} ${totalDownloads(list) === 1 ? 'download' : 'downloads'} in all. GitHub counts downloads, not people.</p>` +
   list
     .map((r, i) => {
-      const zip = r.zip && r.zip.url ? `<a class="btn" href="${esc(r.zip.url)}">Download ${esc(r.zip.name)}${r.zip.size ? ` (${esc(size(r.zip.size))})` : ''}</a>` : '<span class="muted">No zip attached.</span>';
+      const z = r.zip;
+      const button = z && z.url ? `<a class="btn" href="${esc(z.url)}">Download${z.size ? ` (${esc(size(z.size))})` : ''}</a>` : '<span class="muted">No zip attached.</span>';
+      const count = z ? `<span class="count" title="Times this zip was downloaded">${num(z.downloads)} ${z.downloads === 1 ? 'download' : 'downloads'}</span>` : '';
       return `<article class="rel">
-        <h2>${esc(r.title)}${i === 0 ? ' <span class="tag">latest</span>' : ''}${r.pre ? ' <span class="tag">pre-release</span>' : ''}</h2>
-        <p class="muted">Version ${esc(r.version)}${r.date ? ` · ${esc(r.date)}` : ''}</p>
-        ${r.notes ? `<p class="notes">${esc(r.notes)}</p>` : ''}
-        <p>${zip} <a href="${esc(r.page)}">On GitHub ↗</a></p>
+        <header>
+          <h3 class="name">${esc(r.title)}${i === 0 ? ' <span class="tag">latest</span>' : ''}${r.pre ? ' <span class="tag">pre-release</span>' : ''}</h3>
+          <p class="muted">Version ${esc(r.version)}${r.date ? ` · ${esc(r.date)}` : ''}</p>
+        </header>
+        <div class="notes">${r.notes ? renderNotes(r.notes) : '<p class="muted">No notes for this release.</p>'}</div>
+        <p class="get">${button}${count}<a href="${esc(r.page)}">On GitHub ↗</a></p>
       </article>`;
     })
     .join('');
 
-const trackerHtml = (t) =>
-  `<p class="big">${t.total}<span class="muted"> downloads of the zip, all versions</span></p>` +
-  t.versions
-    .map((v) => `<div class="bar"><span class="v">${esc(v.version)}</span><span class="fill" style="width:${Math.max(2, Math.round(v.share * 100))}%"></span><span class="n">${v.downloads}</span></div>`)
-    .join('') +
-  '<p class="muted">These are GitHub’s own counts of how often each zip was downloaded. They count downloads, not people: one person may download twice, and an update done from Settings counts as a download too.</p>';
+const usageHtml = (u) =>
+  `<div class="cards">${usageCards(u)
+    .map((c) => `<div class="card"><div class="n">${num(c.value)}</div><div class="l">${esc(c.label)}</div>${c.hint ? `<div class="h">${esc(c.hint)}</div>` : ''}</div>`)
+    .join('')}</div>
+  <p class="muted">Added up over the people who chose to share their counts${u.since ? ` since ${esc(u.since)}` : ''}. Only numbers and dates are shared: no names, tickets, addresses or text.</p>`;
 
-function tab(name) {
-  for (const t of ['releases', 'tracker']) {
-    $(`tab-${t}`).setAttribute('aria-selected', String(t === name));
-    $(t).hidden = t !== name;
+async function showUsage() {
+  const box = $('usage-body');
+  if (!usageConfigOk(USAGE)) {
+    box.innerHTML = '<p class="muted">Usage counts are not switched on yet.</p>';
+    return;
   }
-  history.replaceState(null, '', `#${name}`);
+  try {
+    const r = await fetch(`${USAGE.url}/rest/v1/rpc/usage_totals`, { method: 'POST', headers: { apikey: USAGE.key, 'Content-Type': 'application/json' }, body: '{}' });
+    if (!r.ok) throw new Error(`The usage counts answered ${r.status}.`);
+    const u = cleanUsage(await r.json());
+    if (!u) throw new Error('The usage counts came back in a form this page doesn’t know.');
+    box.innerHTML = usageHtml(u);
+  } catch (e) {
+    box.innerHTML = `<p class="err">${esc(e instanceof Error ? e.message : 'Couldn’t read the usage counts.')}</p>`;
+  }
 }
 
-async function main() {
-  $('tab-releases').onclick = () => tab('releases');
-  $('tab-tracker').onclick = () => tab('tracker');
-  tab(location.hash === '#tracker' ? 'tracker' : 'releases');
+async function showReleases() {
+  const box = $('releases-body');
   if (!repo) {
-    $('releases').innerHTML = '<p class="err">This page doesn’t know which repository to read. Open it from its GitHub Pages address, or add <code>?repo=owner/name</code>.</p>';
-    $('tracker').innerHTML = $('releases').innerHTML;
+    box.innerHTML = '<p class="err">This page doesn’t know which repository to read. Open it from its GitHub Pages address, or add <code>?repo=owner/name</code>.</p>';
     return;
   }
   $('source').href = `https://github.com/${repo}`;
@@ -48,13 +60,11 @@ async function main() {
     if (r.status === 403 || r.status === 429) throw new Error('GitHub is limiting requests from this network for now. Try again later.');
     if (!r.ok) throw new Error(`GitHub answered ${r.status}.`);
     const list = rows(repo, await r.json());
-    $('releases').innerHTML = list.length ? releasesHtml(list) : '<p class="muted">Nothing has been released yet.</p>';
-    $('tracker').innerHTML = list.length ? trackerHtml(tracker(list)) : '<p class="muted">Nothing has been released yet.</p>';
+    box.innerHTML = list.length ? releasesHtml(list) : '<p class="muted">Nothing has been released yet.</p>';
   } catch (e) {
-    const m = `<p class="err">${esc(e instanceof Error ? e.message : 'Couldn’t read the releases.')}</p>`;
-    $('releases').innerHTML = m;
-    $('tracker').innerHTML = m;
+    box.innerHTML = `<p class="err">${esc(e instanceof Error ? e.message : 'Couldn’t read the releases.')}</p>`;
   }
 }
 
-void main();
+void showUsage();
+void showReleases();

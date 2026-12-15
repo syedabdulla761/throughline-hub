@@ -53,16 +53,71 @@ export function rows(repo, releases) {
     .sort((a, b) => compareVersions(b.version, a.version));
 }
 
-/* What GitHub itself counts: how often each version's zip was downloaded. It counts downloads, not people. */
-export function tracker(list) {
-  const withZip = list.filter((r) => r.zip);
-  const total = withZip.reduce((n, r) => n + r.zip.downloads, 0);
-  const most = Math.max(1, ...withZip.map((r) => r.zip.downloads));
-  return {
-    total,
-    latest: list[0]?.version ?? '',
-    versions: withZip.map((r) => ({ version: r.version, date: r.date, downloads: r.zip.downloads, share: r.zip.downloads / most })),
+/* All the downloads of every version's zip, as GitHub counts them. It counts downloads, not people. */
+export const totalDownloads = (list) => list.reduce((n, r) => n + (r.zip ? r.zip.downloads : 0), 0);
+
+/* Release notes are written in a small subset of Markdown (## headings, - lists, **bold**, `code`, paragraphs). Everything is escaped first, so notes can never add markup. */
+const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+export function renderNotes(text) {
+  const out = [];
+  let list = false;
+  let para = [];
+  const flush = () => {
+    if (para.length) out.push(`<p>${para.join(' ')}</p>`);
+    para = [];
   };
+  const close = () => {
+    if (list) out.push('</ul>');
+    list = false;
+  };
+  for (const raw of String(text ?? '').replace(/\r/g, '').split('\n')) {
+    const line = raw.trim();
+    const item = /^[-*] +(.*)$/.exec(line);
+    const head = /^#{1,6} +(.*)$/.exec(line);
+    if (!line) {
+      flush();
+      close();
+    } else if (head) {
+      flush();
+      close();
+      out.push(`<h3>${inline(head[1])}</h3>`);
+    } else if (item) {
+      flush();
+      if (!list) out.push('<ul>');
+      list = true;
+      out.push(`<li>${inline(item[1])}</li>`);
+    } else {
+      close();
+      para.push(inline(line));
+    }
+  }
+  flush();
+  close();
+  return out.join('');
 }
+
+/* Where the shared usage counts are read from: a Supabase project's address and its public (anon) key. Anything else is ignored. */
+export const usageConfigOk = (c) => !!c && /^https:\/\/[a-z0-9]{10,40}\.supabase\.co$/.test(String(c.url)) && typeof c.key === 'string' && c.key.length > 20 && !/\s/.test(c.key);
+
+const whole = (n) => (Number.isFinite(Number(n)) && Number(n) > 0 ? Math.floor(Number(n)) : 0);
+
+/* The totals the database function returns, as whole non-negative numbers (a missing or odd value counts as 0); null when there is no answer at all. */
+export function cleanUsage(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const u = {};
+  for (const k of ['people', 'active7', 'active30', 'opens', 'manager', 'briefs', 'reports', 'exports']) u[k] = whole(raw[k]);
+  u.since = typeof raw.since === 'string' && /^\d{4}-\d{2}-\d{2}/.test(raw.since) ? raw.since.slice(0, 10) : '';
+  return u;
+}
+
+/* The figures the page shows, the same ones as "Your use of Throughline" in Settings, added up over everybody who opted in. */
+export const usageCards = (u) => [
+  { label: 'People using it', value: u.people, hint: `${u.active7} active in the last 7 days · ${u.active30} in 30` },
+  { label: 'Times opened', value: u.opens },
+  { label: 'Manager page visits', value: u.manager },
+  { label: 'Ticket briefs asked for', value: u.briefs },
+  { label: 'Team reports sent', value: u.reports },
+  { label: 'Summaries and CSVs exported', value: u.exports },
+];
 
 export const size = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : bytes >= 1024 ? `${Math.round(bytes / 1024)} KB` : bytes ? `${bytes} B` : '');
