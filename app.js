@@ -92,6 +92,13 @@ async function showReleases() {
     if (!r.ok) throw new Error(`GitHub answered ${r.status}.`);
     const list = rows(repo, await r.json());
     box.innerHTML = list.length ? releasesHtml(list) : '<p class="muted">Nothing has been released yet.</p>';
+    // The button at the top goes straight to the newest zip.
+    const top = $('get-latest');
+    const latest = list.length ? newest(list)[0] : null;
+    if (top && latest && latest.zip && latest.zip.url) {
+      top.href = latest.zip.url;
+      top.textContent = `Download ${latest.version}`;
+    }
   } catch (e) {
     box.innerHTML = `<p class="err">${esc(e instanceof Error ? e.message : 'Couldn’t read the releases.')}</p>`;
   }
