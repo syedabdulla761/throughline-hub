@@ -53,6 +53,10 @@ export function rows(repo, releases) {
     .sort((a, b) => compareVersions(b.version, a.version));
 }
 
+/* The releases the page lists: the newest few. The rest stay on GitHub. */
+export const SHOWN = 3;
+export const newest = (list, n = SHOWN) => list.slice(0, n);
+
 /* All the downloads of every version's zip, as GitHub counts them. It counts downloads, not people. */
 export const totalDownloads = (list) => list.reduce((n, r) => n + (r.zip ? r.zip.downloads : 0), 0);
 

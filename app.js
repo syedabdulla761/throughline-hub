@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Syed Abdulla. All rights reserved. Source-available: see LICENSE.
-/* The page: how much Throughline is used (first), then its releases. It reads GitHub's public release list, and the usage totals if they are switched on, in the visitor's browser. Nothing is stored. */
+/* The hub's pages. On the releases page: how much Throughline is used, then its newest releases (the rest are on GitHub). It reads GitHub's public release list, and the usage totals if they are switched on, in the visitor's browser. Nothing is stored but the theme choice.
+   Every page has the Light/Dark/Auto switch; a page without the usage or releases sections simply skips them. */
 import { USAGE } from './config.js';
-import { cleanUsage, esc, renderNotes, repoFromLocation, rows, size, totalDownloads, usageCards, usageConfigOk } from './lib.js';
+import { cleanUsage, esc, newest, renderNotes, repoFromLocation, rows, size, SHOWN, totalDownloads, usageCards, usageConfigOk } from './lib.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -33,7 +34,7 @@ const num = (n) => new Intl.NumberFormat('en').format(n);
 
 const releasesHtml = (list) =>
   `<p class="muted">${num(totalDownloads(list))} ${totalDownloads(list) === 1 ? 'download' : 'downloads'} in all. GitHub counts downloads, not people.</p>` +
-  list
+  newest(list)
     .map((r, i) => {
       const z = r.zip;
       const button = z && z.url ? `<a class="btn" href="${esc(z.url)}">Download${z.size ? ` (${esc(size(z.size))})` : ''}</a>` : '<span class="muted">No zip attached.</span>';
@@ -47,7 +48,8 @@ const releasesHtml = (list) =>
         <p class="get">${button}${count}<a href="${esc(r.page)}">On GitHub ↗</a></p>
       </article>`;
     })
-    .join('');
+    .join('') +
+  (list.length > SHOWN ? `<p class="more"><a href="https://github.com/${esc(repo)}/releases">Older releases on GitHub ↗</a></p>` : '');
 
 const usageHtml = (u) =>
   `<div class="cards">${usageCards(u)
@@ -60,6 +62,7 @@ const usageHtml = (u) =>
 
 async function showUsage() {
   const box = $('usage-body');
+  if (!box) return;
   if (!usageConfigOk(USAGE)) {
     box.innerHTML = '<p class="muted">Usage counts are not switched on yet.</p>';
     return;
@@ -77,11 +80,12 @@ async function showUsage() {
 
 async function showReleases() {
   const box = $('releases-body');
+  if (!box) return;
   if (!repo) {
     box.innerHTML = '<p class="err">This page doesn’t know which repository to read. Open it from its GitHub Pages address, or add <code>?repo=owner/name</code>.</p>';
     return;
   }
-  $('source').href = `https://github.com/${repo}`;
+  if ($('source')) $('source').href = `https://github.com/${repo}`;
   try {
     const r = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100`, { headers: { Accept: 'application/vnd.github+json' } });
     if (r.status === 403 || r.status === 429) throw new Error('GitHub is limiting requests from this network for now. Try again later.');

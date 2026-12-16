@@ -3,57 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com https://*.supabase.co; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Throughline</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com https://*.supabase.co; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Throughline: releases and setup</title>
 <!-- Copyright (c) 2026 Syed Abdulla. All rights reserved. Source-available: see LICENSE. -->
-<style>
-  :root { color-scheme: light dark; --fg: #1c1a15; --bg: #f4f1ea; --mut: #6a6558; --line: #e2ddd0; --acc: #0a6c78; --acc-ink: #fff; --thread: #c77d12; --card: #fffdf9; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --fg: #f1eee6; --bg: #14130f; --mut: #98937f; --line: #302e27; --acc: #52c4cf; --acc-ink: #06191c; --thread: #e3a94a; --card: #1d1c17; } }
-  :root[data-theme='light'] { color-scheme: light; }
-  :root[data-theme='dark'] { color-scheme: dark; --fg: #f1eee6; --bg: #14130f; --mut: #98937f; --line: #302e27; --acc: #52c4cf; --acc-ink: #06191c; --thread: #e3a94a; --card: #1d1c17; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.5 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif; color: var(--fg); background: var(--bg); }
-  header.top { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px clamp(20px, 5vw, 64px); background: var(--card); border-bottom: 1px solid var(--line); }
-  header.top::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, var(--acc), var(--thread) 45%, transparent 80%); }
-  .brand { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.1rem; font-weight: 650; letter-spacing: -0.01em; }
-  .grow { flex: 1; }
-  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
-  .seg button { font: inherit; font-size: .8rem; border: 0; background: transparent; color: var(--mut); padding: 3px 11px; border-radius: 8px; cursor: pointer; }
-  .seg button[aria-pressed='true'] { background: var(--card); color: var(--fg); box-shadow: 0 1px 2px rgb(40 30 10 / .15); }
-  main { padding: 8px clamp(20px, 5vw, 64px) 64px; }
-  h1 { margin: 0; }
-  h2 { margin: 32px 0 12px; font-size: 1.3rem; }
-  h3 { margin: 0; font-size: 1.1rem; }
-  .lead { margin: 22px 0 0; font-size: 1.05rem; }
-  .muted { color: var(--mut); }
-  .err { color: #c0392b; }
-  a { color: var(--acc); }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 0 0 12px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
-  .card .n { font-size: 2.2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .card .l { color: var(--mut); }
-  .card .h { color: var(--mut); font-size: .8rem; margin-top: 4px; }
-  .rel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin: 0 0 14px; }
-  .rel p { margin: 6px 0; }
-  .notes { margin-top: 10px; }
-  .notes summary { cursor: pointer; color: var(--acc); font-weight: 500; }
-  .notes .body { margin-top: 6px; padding-left: 4px; }
-  .notes h3 { font-size: .95rem; margin: 12px 0 4px; }
-  .notes ul { margin: 4px 0 8px; padding-left: 22px; }
-  .notes code { background: var(--line); border-radius: 4px; padding: 0 4px; font-size: .9em; }
-  .get { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 12px; }
-  .count { color: var(--mut); font-variant-numeric: tabular-nums; }
-  .tag { font-size: .72rem; font-weight: 600; color: var(--acc); border: 1px solid var(--acc); border-radius: 99px; padding: 1px 8px; vertical-align: middle; }
-  .btn { display: inline-block; padding: 6px 14px; border-radius: 8px; background: var(--acc); color: var(--acc-ink); text-decoration: none; font-weight: 500; }
-  .how { font-size: .9rem; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <h1 class="brand">
+  <a class="brand" href="index.html">
     <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--acc)"/><path d="M7 22 13.5 15 19 19 25 10" fill="none" stroke="var(--acc-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="22" r="2.6" fill="var(--acc-ink)"/><circle cx="19" cy="19" r="2.6" fill="var(--acc-ink)"/><circle cx="25" cy="10" r="2.6" fill="var(--acc-ink)"/></svg>
     Throughline
-  </h1>
+  </a>
+  <nav class="nav" aria-label="Pages">
+    <a href="index.html" aria-current="page">Releases and setup</a>
+    <a href="about.html">About</a>
+  </nav>
   <span class="grow"></span>
   <div class="seg" id="theme" role="group" aria-label="Theme">
     <button type="button" data-theme-choice="light">Light</button>
@@ -62,13 +26,54 @@
   </div>
 </header>
 <main>
-  <p class="lead">Follows a Jira ticket to its pull request and build. <a id="source" href="#">Downloads on GitHub</a></p>
+  <h1 class="pagetitle">Releases and setup</h1>
+  <p class="lead">Follows a Jira ticket to its pull request and build. <a href="about.html">What it is</a> · <a id="source" href="#">Downloads on GitHub</a></p>
   <h2>How much it is used</h2>
   <section id="usage-body"><p class="muted">Reading the counts…</p></section>
-  <h2>Releases</h2>
+
+  <h2 id="setup">Set it up</h2>
+  <p class="muted">Throughline is a browser extension for Chrome and Edge on a computer. It takes about five minutes, and you need your Jira address and, for pull requests, a GitHub token.</p>
+  <ol class="steps">
+    <li>
+      <h3>Download it</h3>
+      <p>Get the newest zip from <a href="#releases">Releases</a> below.</p>
+    </li>
+    <li>
+      <h3>Unzip it into a folder of its own</h3>
+      <p>Pick a place you will keep, such as <code>C:\Tools\Throughline</code>. Not Downloads: the browser reads the extension from that folder every time it starts, and the Update button writes into it. <code>manifest.json</code> must sit directly in the folder, not one level down.</p>
+    </li>
+    <li>
+      <h3>Load it in the browser</h3>
+      <p>Open <code>edge://extensions</code> (or <code>chrome://extensions</code>), turn on <b>Developer mode</b>, choose <b>Load unpacked</b> and pick that folder.</p>
+    </li>
+    <li>
+      <h3>Connect your tools</h3>
+      <p>Settings opens by itself. If your team gave you a <b>settings file</b>, choose it at the top and press Apply: it fills in the addresses, job names and phases. Then:</p>
+      <ul>
+        <li><b>Jira:</b> your address, with browser sign-in (stay signed in to Jira in the browser).</li>
+        <li><b>GitHub:</b> a personal access token (see below); GitHub ignores browser sign-in.</li>
+        <li><b>Jenkins:</b> optional; address and browser sign-in.</li>
+      </ul>
+      <p>Each section has <b>Save and test</b>, and the browser asks once to allow that address.</p>
+    </li>
+    <li>
+      <h3>Open Throughline</h3>
+      <p>Press <b>Open Throughline</b> in Settings, or pin the extension from the puzzle-piece menu and click its icon.</p>
+    </li>
+    <li>
+      <h3>Keep it up to date</h3>
+      <p>When a newer version is out, an <b>Update to …</b> button appears at the top, beside Settings. It asks once for the Throughline folder, shows what is new, and installs it. Nothing to download by hand.</p>
+    </li>
+  </ol>
+  <details class="fold"><summary>Which permissions the GitHub token needs</summary>
+    <p class="muted">Create a <b>fine-grained personal access token</b> for the repositories you work in. To read pull requests: Metadata, Pull requests, Contents, Commit statuses and Checks, all <i>Read-only</i>. To use the pull request buttons (Comment, Ask Copilot, Merge, Update branch), set Pull requests and Contents to <i>Read and write</i>. For the Copilot agent sessions list, add Agent tasks <i>Read</i>. If your organisation uses single sign-on, authorise the token for it on GitHub. The token stays in the browser on your computer.</p>
+  </details>
+  <p class="tip">Throughline only reads from your tools, except for buttons you press and then confirm. Nothing about your tickets, pull requests or builds is sent to any server of ours; the only thing shared is the usage counts above. <a href="about.html">More about how it works</a>.</p>
+
+  <h2 id="releases">Releases</h2>
   <section id="releases-body"><p class="muted">Reading the releases…</p></section>
-  <p class="how muted">To update: open Throughline’s Settings and press <b>Update</b> when it shows a newer version. Or download a zip above, then in Settings choose <b>Update</b> and <b>Use a zip I downloaded</b>. For a first install, unzip it into a folder of its own (not Downloads), turn on developer mode in the browser’s extensions page and choose <b>Load unpacked</b>.</p>
 </main>
+<footer class="foot">Throughline · Copyright (c) 2026 Syed Abdulla. All rights reserved. Source-available: see the LICENSE in the download.</footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>

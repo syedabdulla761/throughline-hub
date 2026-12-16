@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com https://*.supabase.co; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>About Throughline</title>
+<!-- Copyright (c) 2026 Syed Abdulla. All rights reserved. Source-available: see LICENSE. -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--acc)"/><path d="M7 22 13.5 15 19 19 25 10" fill="none" stroke="var(--acc-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="22" r="2.6" fill="var(--acc-ink)"/><circle cx="19" cy="19" r="2.6" fill="var(--acc-ink)"/><circle cx="25" cy="10" r="2.6" fill="var(--acc-ink)"/></svg>
+    Throughline
+  </a>
+  <nav class="nav" aria-label="Pages">
+    <a href="index.html">Releases and setup</a>
+    <a href="about.html" aria-current="page">About</a>
+  </nav>
+  <span class="grow"></span>
+  <div class="seg" id="theme" role="group" aria-label="Theme">
+    <button type="button" data-theme-choice="light">Light</button>
+    <button type="button" data-theme-choice="dark">Dark</button>
+    <button type="button" data-theme-choice="system">Auto</button>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <p class="kicker">A browser extension for Chrome and Edge</p>
+    <h1>One line from the ticket to the build.</h1>
+    <p>Throughline follows a Jira ticket to its GitHub pull request and its Jenkins builds, and shows where work is waiting. It is for everybody who touches a ticket: developers, testers, managers and directors.</p>
+    <div class="cta">
+      <a class="btn" href="index.html#setup">Set it up</a>
+      <a class="btn plain" href="index.html#releases">Download</a>
+    </div>
+  </section>
+
+  <h2>The problem</h2>
+  <p class="muted">The state of one piece of work lives in three places. To answer “where is this?”, someone opens Jira, hunts for the pull request, checks whether it is approved and green, then finds the right Jenkins job and branch. Managers ask the same question for a whole team and get answers by message.</p>
+  <div class="pipeline" aria-label="The path of a ticket">
+    <div><b>Jira</b><span class="muted">the ticket, its status, comments and sprint</span></div>
+    <span class="arrow" aria-hidden="true">→</span>
+    <div><b>GitHub</b><span class="muted">the pull request: reviews, checks, what blocks it</span></div>
+    <span class="arrow" aria-hidden="true">→</span>
+    <div><b>Jenkins</b><span class="muted">the builds for that branch, stage by stage</span></div>
+  </div>
+  <p>Throughline lays that path out as one line per ticket, and says each step in words as well as colour.</p>
+
+  <h2>What you get</h2>
+  <div class="grid3">
+    <div class="box">
+      <p class="kicker">My work</p>
+      <h3>Your tickets, end to end</h3>
+      <ul>
+        <li>Each ticket as one line: Jira status, pull request, checks, build.</li>
+        <li>Open one for the detail: reviews still to come, what blocks the merge, which build stage failed.</li>
+        <li>A sprint card, a chart you can click to filter, and the main branch’s health.</li>
+        <li>Find any ticket in Jira by key, link or words, and look at a teammate’s board.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <p class="kicker">Manager</p>
+      <h3>Where a team’s work waits</h3>
+      <ul>
+        <li>How long tickets spend in each phase: Dev, Code review, Ready for QA, In testing, Ready to merge.</li>
+        <li>What needs attention: stuck for days, blocked, sent back.</li>
+        <li>Sprint by sprint: done, typical time to done, share sent back.</li>
+        <li>Release builds and release readiness, and a team report written by an Atlassian flow.</li>
+      </ul>
+      <p class="muted">It is about bottlenecks, never a score for a person.</p>
+    </div>
+    <div class="box">
+      <p class="kicker">Act on it</p>
+      <h3>Small actions, always confirmed</h3>
+      <ul>
+        <li>Jira: add a comment, move the ticket, change fields, assign it to you.</li>
+        <li>GitHub: comment, ask Copilot, change reviewers, resolve conversations, update the branch, merge.</li>
+        <li>Jenkins: run a failed build again, or start a fresh build.</li>
+        <li>Each action shows exactly what it will send and waits for a second click.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>How it works</h2>
+  <div class="two">
+    <div class="box">
+      <h3>It lives in your browser</h3>
+      <p>There is no Throughline server. The extension asks Jira, GitHub and Jenkins directly, using the sign-ins you already have in the browser (and a token for GitHub, which ignores browser sign-in). It can only see what you can already see.</p>
+    </div>
+    <div class="box">
+      <h3>Your data stays with you</h3>
+      <p>Tokens are kept in the browser’s extension storage on your computer. Nothing about your tickets, pull requests or builds is sent anywhere but to those tools. A short log you can save to a file never contains tokens or ticket text.</p>
+    </div>
+    <div class="box">
+      <h3>It reads first</h3>
+      <p>Nothing changes in Jira, GitHub or Jenkins unless you press a button and then confirm what it is about to send. On someone else’s ticket it says whose it is and that the action happens under your name.</p>
+    </div>
+    <div class="box">
+      <h3>Optional help from AI</h3>
+      <p>A short brief of a ticket, written by an Atlassian automation flow with Rovo (the flow reads the ticket in Jira), or by Claude Code if it is signed in on your computer (it is given only the facts shown on screen, with no tools). You can use neither.</p>
+    </div>
+  </div>
+
+  <h2>One thing that is shared</h2>
+  <div class="box">
+    <p>Once a day each copy of Throughline sends its own running totals: how many times it was opened, how often the Manager page was visited, how many briefs, reports and exports. They are numbers and dates with a random id that is not tied to a person, a computer or an account. That is what the counts on the <a href="index.html">releases page</a> are made of. There is no off switch, and Settings shows the exact data that is sent.</p>
+  </div>
+
+  <h2>Who made it</h2>
+  <p>Throughline is made by Syed Abdulla and is source-available: you may use the unmodified extension for your own work and read the code to review it. The terms are in the <code>LICENSE</code> file in every download.</p>
+  <p><a class="btn" href="index.html#setup">Set it up</a></p>
+</main>
+<footer class="foot">Throughline · Copyright (c) 2026 Syed Abdulla. All rights reserved. Source-available: see the LICENSE in the download.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
